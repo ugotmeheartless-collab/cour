@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Разбор кода NETWORK.cpp</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #161b27;
+    --surface2: #1e2535;
+    --border: #2a3347;
+    --accent: #4ade80;
+    --accent2: #60a5fa;
+    --accent3: #f59e0b;
+    --accent4: #e879f9;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Literata', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  header span {
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+
+  .search-bar {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .search-bar input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    width: 200px;
+    transition: border-color 0.2s;
+  }
+  .search-bar input:focus { border-color: var(--accent); }
+  .search-bar input::placeholder { color: var(--muted); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 61px);
+  }
+
+  nav {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky;
+    top: 61px;
+    height: calc(100vh - 61px);
+    overflow-y: auto;
+  }
+
+  nav::-webkit-scrollbar { width: 4px; }
+  nav::-webkit-scrollbar-track { background: transparent; }
+  nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .nav-section {
+    padding: 4px 0;
+  }
+
+  .nav-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding: 8px 20px 4px;
+  }
+
+  nav a {
+    display: block;
+    padding: 7px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  nav a:hover, nav a.active {
+    color: var(--text);
+    background: var(--surface2);
+    border-left-color: var(--accent);
+  }
+
+  main {
+    padding: 32px 40px;
+    max-width: 900px;
+  }
+
+  .section {
+    margin-bottom: 48px;
+    scroll-margin-top: 80px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .badge-include  { background: #1a2e1a; color: var(--accent); }
+  .badge-base     { background: #1a1f2e; color: var(--accent2); }
+  .badge-child    { background: #2e1a2e; color: var(--accent4); }
+  .badge-func     { background: #2e2a1a; color: var(--accent3); }
+  .badge-main     { background: #2e1a1a; color: #f87171; }
+
+  .section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Code block with line-by-line annotations */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .code-block-header {
+    background: var(--surface2);
+    padding: 8px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #28ca41; }
+
+  .code-line {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.1s;
+    border-bottom: 1px solid transparent;
+  }
+
+  .code-line:hover { background: #1a2035; }
+  .code-line.selected { background: #1a2a1a; border-left: 3px solid var(--accent); }
+  .code-line.highlighted { background: #1a2035; }
+
+  .line-num {
+    color: var(--muted);
+    text-align: right;
+    padding: 5px 10px 5px 0;
+    user-select: none;
+    font-size: 11px;
+    border-right: 1px solid var(--border);
+  }
+
+  .line-code {
+    padding: 5px 16px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* Syntax highlighting */
+  .kw  { color: #c792ea; } /* keyword */
+  .ty  { color: #82aaff; } /* type */
+  .fn  { color: #82cffa; } /* function */
+  .st  { color: #c3e88d; } /* string */
+  .cm  { color: #546e7a; font-style: italic; } /* comment */
+  .nm  { color: #f78c6c; } /* number */
+  .op  { color: #89ddff; } /* operator */
+  .pp  { color: #ffcb6b; } /* preprocessor */
+  .cl  { color: #ffcb6b; } /* class name */
+
+  /* Explanation panel */
+  .explanation {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+    display: none;
+    animation: slideIn 0.2s ease;
+    border-left: 3px solid var(--accent);
+  }
+
+  .explanation.visible { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .expl-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--code-bg);
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .expl-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .expl-text {
+    font-size: 15px;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+    line-height: 1.75;
+  }
+
+  .expl-parts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .expl-part {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: start;
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+  }
+
+  .part-token {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent3);
+    background: #2a2010;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    align-self: start;
+    margin-top: 2px;
+  }
+
+  .part-desc {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+
+  .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 10px;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    margin-top: 8px;
+  }
+
+  .inline-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    background: var(--code-bg);
+    color: var(--accent2);
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+
+  .tip-box {
+    background: #0f2d1a;
+    border: 1px solid #1a4d2a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #86efac;
+    margin-top: 10px;
+    line-height: 1.65;
+  }
+
+  .tip-box strong {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .click-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 12px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+
+  .progress {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 160px;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { display: none; }
+    main { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📄 NETWORK.cpp — Разбор каждой строки</h1>
+    <span>Нажмите на любую строку кода чтобы увидеть объяснение</span>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Поиск по коду..." oninput="filterSections()">
+  </div>
+</header>
+
+<div class="layout">
+<nav id="sideNav">
+  <div class="nav-section">
+    <div class="nav-label">Разделы</div>
+    <a href="#sec-includes">Подключение библиотек</a>
+    <a href="#sec-base">Базовый класс</a>
+    <a href="#sec-router">Класс Router</a>
+    <a href="#sec-switch">Класс Switch</a>
+    <a href="#sec-server">Класс Server</a>
+    <a href="#sec-workstation">Класс Workstation</a>
+    <a href="#sec-printer">Класс Printer</a>
+    <a href="#sec-accesspoint">Класс AccessPoint</a>
+    <a href="#sec-helpers">Вспомогательные функции</a>
+    <a href="#sec-main">Функция main()</a>
+  </div>
+</nav>
+
+<main id="mainContent">
+
+<!-- ═══ SECTION: INCLUDES ═══ -->
+<div class="section" id="sec-includes">
+  <div class="section-header">
+    <span class="section-badge badge-include">Библиотеки</span>
+    <span class="section-title">Подключение библиотек и пространство имён</span>
+  </div>
+  <div class="click-hint">👆 Нажмите на строку — увидите её подробное объяснение</div>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span>NETWORK.cpp — строки 1–20</span>
+    </div>
+    <div class="code-line" onclick="explain('inc1', this)"><div class="line-num">1</div><div class="line-code"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></div></div>
+    <div class="code-line" onclick="explain('inc2', this)"><div class="line-num">2</div><div class="line-code"><span class="pp">#include</span> <span class="st">&lt;string&gt;</span></div></div>
+    <div class="code-line" onclick="explain('inc3', this)"><div class="line-num">3</div><div class="line-code"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></div></div>
+    <div class="code-line" onclick="explain('inc4', this)"><div class="line-num">4</div><div class="line-code"><span class="pp">#include</span> <span class="st">&lt;clocale&gt;</span></div></div>
+    <div class="code-line" onclick="explain('inc5', this)"><div class="line-num">5</div><div class="line-code"><span class="pp">#include</span> <span class="st">&lt;windows.h&gt;</span></div></div>
+    <div class="code-line" onclick="explain('inc6', this)"><div class="line-num">7</div><div class="line-code"><span class="kw">using namespace</span> <span class="ty">std</span><span class="op">;</span></div></div>
+  </div>
+  <div class="explanation" id="expl-inc1"></div>
+  <div class="explanation" id="expl-inc2"></div>
+  <div class="explanation" id="expl-inc3"></div>
+  <div class="explanation" id="expl-inc4"></div>
+  <div class="explanation" id="expl-inc5"></div>
+  <div class="explanation" id="expl-inc6"></div>
+</div>
+
+<!-- ═══ SECTION: BASE CLASS ═══ -->
+<div class="section" id="sec-base">
+  <div class="section-header">
+    <span class="section-badge badge-base">Базовый класс</span>
+    <span class="section-title">class NetworkDevice</span>
+  </div>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span>Объявление и поля — строки 22–28</span>
+    </div>
+    <div class="code-line" onclick="explain('base1', this)"><div class="line-num">22</div><div class="line-code"><span class="kw">class</span> <span class="cl">NetworkDevice</span> <span class="op">{</span></div></div>
+    <div class="code-line" onclick="explain('base2', this)"><div class="line-num">23</div><div class="line-code"><span class="kw">protected:</span></div></div>
+    <div class="code-line" onclick="explain('base3', this)"><div class="line-num">24</div><div class="line-code">    <span class="ty">string</span> name<span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('base4', this)"><div class="line-num">25</div><div class="line-code">    <span class="ty">string</span> ipAddress<span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('base5', this)"><div class="line-num">26</div><div class="line-code">    <span class="ty">bool</span>   isOnline<span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('base6', this)"><div class="line-num">28</div><div class="line-code"><span class="kw">public:</span></div></div>
+  </div>
+  <div class="explanation" id="expl-base1"></div>
+  <div class="explanation" id="expl-base2"></div>
+  <div class="explanation" id="expl-base3"></div>
+  <div class="explanation" id="expl-base4"></div>
+  <div class="explanation" id="expl-base5"></div>
+  <div class="explanation" id="expl-base6"></div>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span>Конструктор и деструктор — строки 29–33</span>
+    </div>
+    <div class="code-line" onclick="explain('base7', this)"><div class="line-num">29</div><div class="line-code">    <span class="fn">NetworkDevice</span><span class="op">(</span><span class="ty">string</span> name<span class="op">,</span> <span class="ty">string</span> ip<span class="op">)</span></div></div>
+    <div class="code-line" onclick="explain('base8', this)"><div class="line-num">30</div><div class="line-code">        <span class="op">:</span> name<span class="op">(</span>name<span class="op">),</span> ipAddress<span class="op">(</span>ip<span class="op">),</span> isOnline<span class="op">(</span><span class="kw">false</span><span class="op">) {}</span></div></div>
+    <div class="code-line" onclick="explain('base9', this)"><div class="line-num">32</div><div class="line-code">    <span class="kw">virtual</span> <span class="op">~</span><span class="fn">NetworkDevice</span><span class="op">() {}</span></div></div>
+  </div>
+  <div class="explanation" id="expl-base7"></div>
+  <div class="explanation" id="expl-base8"></div>
+  <div class="explanation" id="expl-base9"></div>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span>Методы turnOn / turnOff — строки 34–43</span>
+    </div>
+    <div class="code-line" onclick="explain('base10', this)"><div class="line-num">34</div><div class="line-code">    <span class="kw">void</span> <span class="fn">turnOn</span><span class="op">() {</span></div></div>
+    <div class="code-line" onclick="explain('base11', this)"><div class="line-num">35</div><div class="line-code">        isOnline <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('base12', this)"><div class="line-num">36</div><div class="line-code">        <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"  [+] "</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">" включено."</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('base13', this)"><div class="line-num">37</div><div class="line-code">    <span class="op">}</span></div></div>
+    <div class="code-line" onclick="explain('base14', this)"><div class="line-num">39</div><div class="line-code">    <span class="kw">void</span> <span class="fn">turnOff</span><span class="op">() {</span></div></div>
+    <div class="code-line" onclick="explain('base15', this)"><div class="line-num">40</div><div class="line-code">        isOnline <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('base16', this)"><div class="line-num">41</div><div class="line-code">        <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"  [-] "</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">" выключено."</span> <span class="op">&lt;&lt;</span> <span class="fn">endl</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('base17', this)"><div class="line-num">42</div><div class="line-code">    <span class="op">}</span></div></div>
+  </div>
+  <div class="explanation" id="expl-base10"></div>
+  <div class="explanation" id="expl-base11"></div>
+  <div class="explanation" id="expl-base12"></div>
+  <div class="explanation" id="expl-base13"></div>
+  <div class="explanation" id="expl-base14"></div>
+  <div class="explanation" id="expl-base15"></div>
+  <div class="explanation" id="expl-base16"></div>
+  <div class="explanation" id="expl-base17"></div>
+
+  <div class="code-block">
+    <div class="code-block-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span>Геттеры и виртуальные методы — строки 44–51</span>
+    </div>
+    <div class="code-line" onclick="explain('base18', this)"><div class="line-num">44</div><div class="line-code">    <span class="ty">string</span> <span class="fn">getName</span><span class="op">()</span>   <span class="kw">const</span> <span class="op">{</span> <span class="kw">return</span> name<span class="op">; }</span></div></div>
+    <div class="code-line" onclick="explain('base19', this)"><div class="line-num">45</div><div class="line-code">    <span class="ty">string</span> <span class="fn">getIP</span><span class="op">()</span>     <span class="kw">const</span> <span class="op">{</span> <span class="kw">return</span> ipAddress<span class="op">; }</span></div></div>
+    <div class="code-line" onclick="explain('base20', this)"><div class="line-num">46</div><div class="line-code">    <span class="ty">bool</span>   <span class="fn">getStatus</span><span class="op">()</span> <span class="kw">const</span> <span class="op">{</span> <span class="kw">return</span> isOnline<span class="op">; }</span></div></div>
+    <div class="code-line" onclick="explain('base21', this)"><div class="line-num">48</div><div class="line-code">    <span class="kw">virtual</span> <span class="kw">void</span> <span class="fn">showInfo</span><span class="op">()</span>    <span class="kw">const</span> <span class="op">=</span> <span class="nm">0</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('base22', this)"><div class="line-num">49</div><div class="line-code">    <span class="kw">virtual</span> <span class="kw">void</span> <span class="fn">performTask</span><span class="op">()</span> <span class="kw">const</span> <span class="op">=</span> <span class="nm">0</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('base23', this)"><div class="line-num">50</div><div class="line-code"><span class="op">};</span></div></div>
+  </div>
+  <div class="explanation" id="expl-base18"></div>
+  <div class="explanation" id="expl-base19"></div>
+  <div class="explanation" id="expl-base20"></div>
+  <div class="explanation" id="expl-base21"></div>
+  <div class="explanation" id="expl-base22"></div>
+  <div class="explanation" id="expl-base23"></div>
+</div>
+
+<!-- ═══ SECTION: ROUTER ═══ -->
+<div class="section" id="sec-router">
+  <div class="section-header">
+    <span class="section-badge badge-child">Дочерний класс</span>
+    <span class="section-title">class Router</span>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span>Класс Router — строки 53–82</span>
+    </div>
+    <div class="code-line" onclick="explain('router1', this)"><div class="line-num">53</div><div class="line-code"><span class="kw">class</span> <span class="cl">Router</span> <span class="op">:</span> <span class="kw">public</span> <span class="cl">NetworkDevice</span> <span class="op">{</span></div></div>
+    <div class="code-line" onclick="explain('router2', this)"><div class="line-num">54</div><div class="line-code"><span class="kw">private:</span></div></div>
+    <div class="code-line" onclick="explain('router3', this)"><div class="line-num">55</div><div class="line-code">    <span class="ty">int</span> connectedDevices<span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('router4', this)"><div class="line-num">57</div><div class="line-code">    <span class="fn">Router</span><span class="op">(</span><span class="ty">string</span> name<span class="op">,</span> <span class="ty">string</span> ip<span class="op">,</span> <span class="ty">int</span> devices<span class="op">)</span></div></div>
+    <div class="code-line" onclick="explain('router5', this)"><div class="line-num">58</div><div class="line-code">        <span class="op">:</span> <span class="fn">NetworkDevice</span><span class="op">(</span>name<span class="op">,</span> ip<span class="op">),</span> connectedDevices<span class="op">(</span>devices<span class="op">) {}</span></div></div>
+    <div class="code-line" onclick="explain('router6', this)"><div class="line-num">60</div><div class="line-code">    <span class="kw">void</span> <span class="fn">showInfo</span><span class="op">()</span> <span class="kw">const override</span> <span class="op">{</span></div></div>
+    <div class="code-line" onclick="explain('router7', this)"><div class="line-num">61</div><div class="line-code">        <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"  [Маршрутизатор] "</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">"  IP: "</span> <span class="op">&lt;&lt;</span> ipAddress <span class="op">&lt;&lt; ...</span></div></div>
+    <div class="code-line" onclick="explain('router8', this)"><div class="line-num">66</div><div class="line-code">    <span class="kw">void</span> <span class="fn">performTask</span><span class="op">()</span> <span class="kw">const override</span> <span class="op">{</span></div></div>
+    <div class="code-line" onclick="explain('router9', this)"><div class="line-num">67</div><div class="line-code">        <span class="kw">if</span> <span class="op">(</span>isOnline<span class="op">)</span></div></div>
+    <div class="code-line" onclick="explain('router10', this)"><div class="line-num">68</div><div class="line-code">            <span class="fn">cout</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">": передаёт данные..."</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('router11', this)"><div class="line-num">69</div><div class="line-code">        <span class="kw">else</span></div></div>
+    <div class="code-line" onclick="explain('router12', this)"><div class="line-num">70</div><div class="line-code">            <span class="fn">cout</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">": выключен..."</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('router13', this)"><div class="line-num">72</div><div class="line-code"><span class="op">};</span></div></div>
+  </div>
+  <div class="explanation" id="expl-router1"></div>
+  <div class="explanation" id="expl-router2"></div>
+  <div class="explanation" id="expl-router3"></div>
+  <div class="explanation" id="expl-router4"></div>
+  <div class="explanation" id="expl-router5"></div>
+  <div class="explanation" id="expl-router6"></div>
+  <div class="explanation" id="expl-router7"></div>
+  <div class="explanation" id="expl-router8"></div>
+  <div class="explanation" id="expl-router9"></div>
+  <div class="explanation" id="expl-router10"></div>
+  <div class="explanation" id="expl-router11"></div>
+  <div class="explanation" id="expl-router12"></div>
+  <div class="explanation" id="expl-router13"></div>
+</div>
+
+<!-- ═══ SECTION: MAIN ═══ -->
+<div class="section" id="sec-main">
+  <div class="section-header">
+    <span class="section-badge badge-main">Главная функция</span>
+    <span class="section-title">int main()</span>
+  </div>
+  <div class="code-block">
+    <div class="code-block-header">
+      <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+      <span>Точка входа в программу</span>
+    </div>
+    <div class="code-line" onclick="explain('main1', this)"><div class="line-num">1</div><div class="line-code"><span class="ty">int</span> <span class="fn">main</span><span class="op">() {</span></div></div>
+    <div class="code-line" onclick="explain('main2', this)"><div class="line-num">2</div><div class="line-code">    <span class="fn">SetConsoleOutputCP</span><span class="op">(</span><span class="nm">CP_UTF8</span><span class="op">);</span></div></div>
+    <div class="code-line" onclick="explain('main3', this)"><div class="line-num">3</div><div class="line-code">    <span class="fn">SetConsoleCP</span><span class="op">(</span><span class="nm">CP_UTF8</span><span class="op">);</span></div></div>
+    <div class="code-line" onclick="explain('main4', this)"><div class="line-num">4</div><div class="line-code">    <span class="fn">setlocale</span><span class="op">(</span><span class="nm">LC_ALL</span><span class="op">,</span> <span class="st">"Russian"</span><span class="op">);</span></div></div>
+    <div class="code-line" onclick="explain('main5', this)"><div class="line-num">6</div><div class="line-code">    <span class="cl">Router</span> router<span class="op">(</span><span class="st">"Router-1"</span><span class="op">,</span> <span class="st">"192.168.1.1"</span><span class="op">,</span> <span class="nm">8</span><span class="op">);</span></div></div>
+    <div class="code-line" onclick="explain('main6', this)"><div class="line-num">7</div><div class="line-code">    <span class="cl">Switch</span>  sw1<span class="op">(</span><span class="st">"Switch-1"</span><span class="op">,</span> <span class="st">"192.168.1.2"</span><span class="op">,</span> <span class="nm">24</span><span class="op">);</span></div></div>
+    <div class="code-line" onclick="explain('main7', this)"><div class="line-num">8</div><div class="line-code">    <span class="cl">Server</span>  srv1<span class="op">(</span><span class="st">"Server-1"</span><span class="op">,</span> <span class="st">"192.168.1.10"</span><span class="op">,</span> <span class="st">"Хранение файлов"</span><span class="op">);</span></div></div>
+    <div class="code-line" onclick="explain('main8', this)"><div class="line-num">14</div><div class="line-code">    <span class="ty">vector</span><span class="op">&lt;</span><span class="cl">NetworkDevice</span><span class="op">*&gt;</span> network <span class="op">= {</span> <span class="op">&amp;</span>router<span class="op">,</span> <span class="op">&amp;</span>sw1<span class="op">, ...</span> <span class="op">};</span></div></div>
+    <div class="code-line" onclick="explain('main9', this)"><div class="line-num">17</div><div class="line-code">    <span class="ty">int</span> choice <span class="op">=</span> <span class="nm">-1</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('main10', this)"><div class="line-num">18</div><div class="line-code">    <span class="kw">while</span> <span class="op">(</span>choice <span class="op">!=</span> <span class="nm">0</span><span class="op">) {</span></div></div>
+    <div class="code-line" onclick="explain('main11', this)"><div class="line-num">19</div><div class="line-code">        <span class="fn">showMenu</span><span class="op">();</span></div></div>
+    <div class="code-line" onclick="explain('main12', this)"><div class="line-num">20</div><div class="line-code">        <span class="fn">cin</span> <span class="op">&gt;&gt;</span> choice<span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('main13', this)"><div class="line-num">22</div><div class="line-code">        <span class="kw">switch</span> <span class="op">(</span>choice<span class="op">) {</span></div></div>
+    <div class="code-line" onclick="explain('main14', this)"><div class="line-num">23</div><div class="line-code">        <span class="kw">case</span> <span class="nm">1</span><span class="op">:</span> <span class="fn">showAllDevices</span><span class="op">(</span>network<span class="op">);</span> <span class="kw">break</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('main15', this)"><div class="line-num">31</div><div class="line-code">        <span class="kw">default</span><span class="op">:</span> <span class="fn">cout</span> <span class="op">&lt;&lt;</span> <span class="st">"Неверный выбор"</span><span class="op">;</span></div></div>
+    <div class="code-line" onclick="explain('main16', this)"><div class="line-num">33</div><div class="line-code">    <span class="kw">return</span> <span class="nm">0</span><span class="op">;</span></div></div>
+  </div>
+  <div class="explanation" id="expl-main1"></div>
+  <div class="explanation" id="expl-main2"></div>
+  <div class="explanation" id="expl-main3"></div>
+  <div class="explanation" id="expl-main4"></div>
+  <div class="explanation" id="expl-main5"></div>
+  <div class="explanation" id="expl-main6"></div>
+  <div class="explanation" id="expl-main7"></div>
+  <div class="explanation" id="expl-main8"></div>
+  <div class="explanation" id="expl-main9"></div>
+  <div class="explanation" id="expl-main10"></div>
+  <div class="explanation" id="expl-main11"></div>
+  <div class="explanation" id="expl-main12"></div>
+  <div class="explanation" id="expl-main13"></div>
+  <div class="explanation" id="expl-main14"></div>
+  <div class="explanation" id="expl-main15"></div>
+  <div class="explanation" id="expl-main16"></div>
+</div>
+
+<!-- placeholder sections for nav -->
+<div class="section" id="sec-switch" style="min-height:40px"><div class="section-header"><span class="section-badge badge-child">Дочерний класс</span><span class="section-title">class Switch — аналогичен Router</span></div><p style="color:var(--muted);font-size:14px;padding:8px 0">Структура идентична классу Router. Единственное отличие — поле <span class="inline-code">portCount</span> (количество портов) вместо <span class="inline-code">connectedDevices</span>. Все паттерны те же: наследование, список инициализации, override.</p></div>
+<div class="section" id="sec-server" style="min-height:40px"><div class="section-header"><span class="section-badge badge-child">Дочерний класс</span><span class="section-title">class Server — аналогичен Router</span></div><p style="color:var(--muted);font-size:14px;padding:8px 0">Уникальное поле — <span class="inline-code">string purpose</span> (назначение сервера). Тип поля string вместо int, потому что назначение — это текст («Хранение файлов», «Веб-сайт»).</p></div>
+<div class="section" id="sec-workstation" style="min-height:40px"><div class="section-header"><span class="section-badge badge-child">Дочерний класс</span><span class="section-title">class Workstation — аналогичен Router</span></div><p style="color:var(--muted);font-size:14px;padding:8px 0">Уникальное поле — <span class="inline-code">string userName</span> (имя пользователя). В методе <span class="inline-code">performTask()</span> используется это имя для вывода кто работает за компьютером.</p></div>
+<div class="section" id="sec-printer" style="min-height:40px"><div class="section-header"><span class="section-badge badge-child">Дочерний класс</span><span class="section-title">class Printer — аналогичен Router</span></div><p style="color:var(--muted);font-size:14px;padding:8px 0">Уникальное поле — <span class="inline-code">string model</span> (модель принтера). В статусе используется «Выключен» (не «Выключена»), так как принтер — мужского рода.</p></div>
+<div class="section" id="sec-accesspoint" style="min-height:40px"><div class="section-header"><span class="section-badge badge-child">Дочерний класс</span><span class="section-title">class AccessPoint — аналогичен Router</span></div><p style="color:var(--muted);font-size:14px;padding:8px 0">Уникальное поле — <span class="inline-code">string wifiName</span> (имя Wi-Fi сети). В методе <span class="inline-code">showInfo()</span> имя сети выводится в кавычках через экранирование <span class="inline-code">\"</span>.</p></div>
+<div class="section" id="sec-helpers" style="min-height:40px"><div class="section-header"><span class="section-badge badge-func">Функции</span><span class="section-title">Вспомогательные функции</span></div><p style="color:var(--muted);font-size:14px;padding:8px 0">Каждая функция (showAllDevices, turnOnAll и т.д.) принимает <span class="inline-code">const vector&lt;NetworkDevice*&gt;&amp; net</span> — список всех устройств по ссылке. Внутри — цикл <span class="inline-code">for (const auto& d : net)</span>, который проходит по всем элементам и вызывает нужный метод.</p></div>
+
+</main>
+</div>
+
+<div class="progress" id="progressPanel">
+  <div style="color: var(--accent); font-size: 11px;">Прогресс изучения</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div id="progressText">0 / 0 строк изучено</div>
+</div>
+
+<script>
+const explanations = {
+  // INCLUDES
+  inc1: {
+    line: '#include <iostream>',
+    title: 'Подключение библиотеки ввода-вывода',
+    text: 'Директива #include говорит компилятору: «подключи этот файл с готовым кодом». <iostream> — стандартная библиотека ввода и вывода. Без неё нельзя использовать cout и cin.',
+    parts: [
+      { token: '#include', desc: 'Директива препроцессора. Выполняется ДО компиляции. Буквально вставляет содержимое указанного файла в ваш код.' },
+      { token: '<iostream>', desc: 'Угловые скобки < > означают что файл берётся из стандартной библиотеки C++. iostream = input/output stream (поток ввода/вывода). Даёт доступ к cout, cin, endl.' },
+    ]
+  },
+  inc2: {
+    line: '#include <string>',
+    title: 'Библиотека строк',
+    text: 'Подключает тип данных string — строку. Без этой библиотеки нельзя объявить переменную типа string. В нашем коде string используется повсюду: для хранения имён, IP-адресов, названий.',
+    parts: [
+      { token: 'string', desc: 'Тип данных для хранения текста. Например: string name = "Router-1". Это не примитивный тип как int, а класс из стандартной библиотеки — поэтому его нужно подключать.' },
+    ]
+  },
+  inc3: {
+    line: '#include <vector>',
+    title: 'Библиотека динамических массивов',
+    text: 'Подключает тип vector — динамический массив. В нашей программе вектор используется для хранения всех устройств сети в одном списке.',
+    parts: [
+      { token: 'vector', desc: 'Шаблонный класс — массив, который может хранить элементы любого типа. vector<int> — массив чисел, vector<NetworkDevice*> — массив указателей на устройства. Размер можно изменять во время работы программы.' },
+    ]
+  },
+  inc4: {
+    line: '#include <clocale>',
+    title: 'Библиотека локализации',
+    text: 'Даёт доступ к функции setlocale() — она настраивает язык и региональные параметры программы. Нужна для корректной работы с русскими символами.',
+    parts: [
+      { token: 'setlocale', desc: 'Функция из этой библиотеки. Принимает категорию настроек (LC_ALL = все) и название локали ("Russian"). Говорит программе: «мы работаем с русским языком».' },
+    ]
+  },
+  inc5: {
+    line: '#include <windows.h>',
+    title: 'Библиотека Windows API',
+    text: 'Подключает функции операционной системы Windows. Нужна для SetConsoleOutputCP() и SetConsoleCP() — функций переключения кодировки консоли на UTF-8.',
+    parts: [
+      { token: 'windows.h', desc: 'Заголовочный файл Windows API. Содержит тысячи функций для работы с ОС. Мы используем только CP_UTF8, SetConsoleCP, SetConsoleOutputCP — для кириллицы в консоли.' },
+      { token: 'CP_UTF8', desc: 'Константа (число 65001) — код кодовой страницы UTF-8. Передаётся в функции SetConsoleCP и SetConsoleOutputCP, чтобы консоль понимала русские буквы.' },
+    ]
+  },
+  inc6: {
+    line: 'using namespace std;',
+    title: 'Пространство имён std',
+    text: 'Без этой строки пришлось бы писать std::cout, std::string, std::vector везде. С ней — просто cout, string, vector. Это сокращение для удобства.',
+    parts: [
+      { token: 'namespace', desc: 'Пространство имён — способ группировать имена, чтобы они не конфликтовали. std — стандартное пространство имён C++, в котором живут cout, cin, string, vector и т.д.' },
+      { token: 'using', desc: 'Говорит компилятору: «ищи имена в этом пространстве автоматически». Без этого: std::cout << "текст". С этим: cout << "текст".' },
+    ]
+  },
+
+  // BASE CLASS
+  base1: {
+    line: 'class NetworkDevice {',
+    title: 'Объявление класса',
+    text: 'Начало определения класса NetworkDevice. Класс — это шаблон (чертёж), по которому создаются объекты. Всё что написано внутри фигурных скобок { } принадлежит этому классу.',
+    parts: [
+      { token: 'class', desc: 'Ключевое слово для объявления класса. Альтернатива — struct (разница в доступности по умолчанию: в class — private, в struct — public).' },
+      { token: 'NetworkDevice', desc: 'Имя класса. По соглашению имена классов пишутся с заглавной буквы (PascalCase). Это имя потом используется как тип данных.' },
+      { token: '{', desc: 'Открывающая фигурная скобка начинает тело класса. Парная } в конце закрывает его. После закрывающей скобки класса обязательно ставится ; (точка с запятой).' },
+    ]
+  },
+  base2: {
+    line: 'protected:',
+    title: 'Спецификатор доступа protected',
+    text: 'Всё что объявлено после protected: доступно только внутри этого класса И во всех дочерних классах, но НЕ доступно снаружи (из main() или других функций напрямую).',
+    parts: [
+      { token: 'protected:', desc: 'Один из трёх спецификаторов доступа. private — только внутри класса. protected — внутри класса и дочерних классов. public — доступно отовсюду. Двоеточие : — обязательная часть синтаксиса.' },
+    ],
+    tip: 'Именно protected (а не private) выбран потому, что дочерние классы (Router, Switch и т.д.) должны иметь доступ к полям name, ipAddress, isOnline.'
+  },
+  base3: {
+    line: 'string name;',
+    title: 'Поле name — название устройства',
+    text: 'Объявление поля класса. Каждый объект класса NetworkDevice будет иметь своё поле name. Поле — это переменная, принадлежащая объекту.',
+    parts: [
+      { token: 'string', desc: 'Тип данных — строка (текст). Хранит последовательность символов. Например: "Router-1", "Server-1", "PC-Иванов".' },
+      { token: 'name', desc: 'Имя поля. По этому имени к нему обращаются внутри методов класса. Например: cout << name; — выводит название устройства.' },
+      { token: ';', desc: 'Точка с запятой — обязательный завершитель каждой инструкции в C++. Без неё — ошибка компиляции.' },
+    ]
+  },
+  base4: {
+    line: 'string ipAddress;',
+    title: 'Поле ipAddress — IP-адрес устройства',
+    text: 'IP-адрес хранится как строка (а не как число), потому что он имеет формат "192.168.1.1" — четыре числа, разделённые точками. Хранить это как строку удобнее.',
+    parts: [
+      { token: 'ipAddress', desc: 'Имя поля. По соглашению составные имена пишутся в camelCase: первое слово строчное, каждое следующее — с заглавной. ip + Address = ipAddress.' },
+    ]
+  },
+  base5: {
+    line: 'bool isOnline;',
+    title: 'Поле isOnline — статус устройства',
+    text: 'bool — булевый (логический) тип данных. Может хранить только два значения: true (истина, включено) или false (ложь, выключено). Идеально для хранения статуса.',
+    parts: [
+      { token: 'bool', desc: 'Сокращение от «boolean» (по имени математика Джорджа Буля). Занимает 1 байт в памяти. Значения: true = 1, false = 0.' },
+      { token: 'isOnline', desc: 'Имя поля. Префикс is (является) — соглашение для булевых переменных, обозначающих состояние. isOnline = «является ли онлайн?». Аналоги: isActive, isEmpty, isVisible.' },
+    ]
+  },
+  base6: {
+    line: 'public:',
+    title: 'Спецификатор доступа public',
+    text: 'Всё что объявлено после public: доступно из любого места программы — из main(), из дочерних классов, откуда угодно. Методы, которые должны вызываться извне, объявляются public.',
+    parts: [
+      { token: 'public:', desc: 'Открытый доступ. Методы turnOn(), turnOff(), getName() и т.д. объявлены public, потому что они вызываются из функций меню в main().' },
+    ]
+  },
+  base7: {
+    line: 'NetworkDevice(string name, string ip)',
+    title: 'Конструктор класса',
+    text: 'Конструктор — специальный метод, который вызывается АВТОМАТИЧЕСКИ при создании объекта. Его задача — инициализировать поля начальными значениями.',
+    parts: [
+      { token: 'NetworkDevice', desc: 'Имя конструктора ВСЕГДА совпадает с именем класса. По этому признаку компилятор понимает, что это конструктор, а не обычный метод.' },
+      { token: '(string name, string ip)', desc: 'Параметры конструктора. При создании объекта нужно передать имя и IP-адрес. Параметры name и ip — локальные переменные, они существуют только внутри конструктора.' },
+    ]
+  },
+  base8: {
+    line: ': name(name), ipAddress(ip), isOnline(false) {}',
+    title: 'Список инициализации',
+    text: 'Двоеточие после заголовка конструктора начинает список инициализации — самый эффективный способ задать начальные значения полям объекта.',
+    parts: [
+      { token: ':', desc: 'Начало списка инициализации. Стоит между заголовком конструктора и его телом {}. Поля инициализируются РАНЬШЕ, чем выполняется тело конструктора.' },
+      { token: 'name(name)', desc: 'Поле name (слева) инициализируется значением параметра name (в скобках). Хотя имена совпадают — компилятор понимает: поле = параметр.' },
+      { token: 'ipAddress(ip)', desc: 'Поле ipAddress инициализируется параметром ip. Имена разные, путаницы нет.' },
+      { token: 'isOnline(false)', desc: 'Поле isOnline инициализируется значением false — при создании любое устройство выключено. false не является параметром — это фиксированное начальное значение.' },
+      { token: '{}', desc: 'Пустое тело конструктора. Всю работу выполнил список инициализации, поэтому тело пустое. {} — обязательны, даже если внутри ничего нет.' },
+    ]
+  },
+  base9: {
+    line: 'virtual ~NetworkDevice() {}',
+    title: 'Виртуальный деструктор',
+    text: 'Деструктор — метод, который вызывается автоматически при уничтожении объекта. virtual — делает его виртуальным, что обязательно при использовании наследования.',
+    parts: [
+      { token: 'virtual', desc: 'Ключевое слово, делающее метод полиморфным. Виртуальный деструктор гарантирует, что при удалении объекта дочернего класса через указатель на базовый — будет вызван правильный деструктор.' },
+      { token: '~', desc: 'Тильда перед именем — признак деструктора. ~NetworkDevice — деструктор класса NetworkDevice. Без тильды это был бы обычный метод.' },
+      { token: '{}', desc: 'Пустое тело деструктора. В нашей программе нет динамически выделенной памяти, которую нужно освобождать, поэтому деструктор пустой.' },
+    ],
+    tip: 'Правило: если в классе есть хотя бы один виртуальный метод — деструктор ОБЯЗАН быть виртуальным. Иначе возможна утечка памяти.'
+  },
+  base10: {
+    line: 'void turnOn() {',
+    title: 'Метод turnOn — включение устройства',
+    text: 'Объявление метода. void означает что метод ничего не возвращает. Название turnOn (повернуть-включить) описывает действие. Фигурная скобка начинает тело метода.',
+    parts: [
+      { token: 'void', desc: 'Тип возвращаемого значения. void = «ничего». Метод выполняет действие (меняет состояние, выводит текст) но ничего не возвращает вызывающему коду. Противоположность: string getName() — возвращает строку.' },
+      { token: 'turnOn', desc: 'Имя метода. По соглашению методы именуются глаголом или глагол+существительное в camelCase: turnOn, turnOff, showInfo, performTask, getName.' },
+      { token: '()', desc: 'Пустые скобки — метод не принимает параметров. Всё что нужно для работы (поле isOnline, поле name) — уже доступно как поля объекта.' },
+    ]
+  },
+  base11: {
+    line: 'isOnline = true;',
+    title: 'Присваивание значения полю',
+    text: 'Изменяем значение поля isOnline. Оператор = — присваивание (не сравнение!). Теперь устройство считается включённым.',
+    parts: [
+      { token: 'isOnline', desc: 'Поле текущего объекта. Внутри метода обращение к полям идёт напрямую по имени. Полная форма: this->isOnline = true, где this — указатель на текущий объект, но его обычно опускают.' },
+      { token: '=', desc: 'Оператор ПРИСВАИВАНИЯ — записывает значение справа в переменную слева. Не путать с == (оператор СРАВНЕНИЯ). isOnline = true — присвоить, isOnline == true — проверить.' },
+      { token: 'true', desc: 'Булевое значение «истина». В C++ true = 1, false = 0. После этой строки устройство считается включённым.' },
+    ]
+  },
+  base12: {
+    line: 'cout << "  [+] " << name << " включено." << endl;',
+    title: 'Вывод сообщения в консоль',
+    text: 'Выводим сообщение о включении устройства. cout — поток вывода (консоль). << — оператор передачи данных в поток. Можно передавать несколько значений цепочкой.',
+    parts: [
+      { token: 'cout', desc: 'Console OUTput — стандартный поток вывода. Всё что «льётся» в него через << появляется в консоли. Объявлен в библиотеке iostream.' },
+      { token: '<<', desc: 'Оператор вставки в поток (или «оператор вывода»). Передаёт значение справа в поток слева. Можно использовать цепочкой: cout << a << b << c — всё выведется подряд.' },
+      { token: '"  [+] "', desc: 'Строковый литерал — текст в двойных кавычках. Выводится буквально как написано. Пробелы перед [+] — для красивого отступа в консоли.' },
+      { token: 'name', desc: 'Поле объекта — выводится его фактическое значение (например "Router-1"). Без кавычек, потому что это не строковый литерал, а переменная.' },
+      { token: 'endl', desc: 'End Line — переход на новую строку. Аналог символа \\n, но дополнительно очищает буфер вывода. После endl следующий текст начнётся с новой строки.' },
+    ]
+  },
+  base13: { line: '}', title: 'Закрывающая скобка метода', text: 'Закрывает тело метода turnOn(). Каждая открывающая { должна иметь парную закрывающую }. Всё что между { и } — это тело метода.', parts: [{ token: '}', desc: 'Закрывающая фигурная скобка. В C++ фигурные скобки используются для: тел классов, тел методов, тел if/else/while/for, инициализаторов массивов и векторов.' }] },
+  base14: { line: 'void turnOff() {', title: 'Метод turnOff — выключение', text: 'Симметричный метод turnOn(). Та же структура, но устанавливает isOnline = false и выводит [-] вместо [+].', parts: [{ token: 'turnOff', desc: 'По имени понятно действие — выключить устройство. Хорошие имена методов делают код читаемым без комментариев.' }] },
+  base15: { line: 'isOnline = false;', title: 'Выключение устройства', text: 'Устанавливаем статус в false — устройство выключено. Симметрично строке isOnline = true в turnOn().', parts: [{ token: 'false', desc: 'Булевое значение «ложь». После этой строки метод getStatus() вернёт false, и устройство будет отображаться как выключенное.' }] },
+  base16: { line: 'cout << "  [-] " << name << " выключено." << endl;', title: 'Вывод сообщения об отключении', text: 'Аналогично turnOn(), но с [-] и текстом "выключено". Паттерн тот же: cout << текст << переменная << текст << endl.', parts: [{ token: '"  [-] "', desc: 'Квадратные скобки и дефис — визуальный индикатор выключения. [+] = включено, [-] = выключено. Такие маркеры делают вывод в консоли читаемым.' }] },
+  base17: { line: '}', title: 'Конец метода turnOff', text: 'Закрывающая скобка метода turnOff(). После неё начинаются следующие методы класса.', parts: [] },
+  base18: {
+    line: 'string getName() const { return name; }',
+    title: 'Геттер getName — получение имени',
+    text: 'Геттер (getter) — метод для чтения значения закрытого поля. Возвращает значение поля name. Весь метод записан в одну строку — это допустимо для коротких методов.',
+    parts: [
+      { token: 'string', desc: 'Тип возвращаемого значения — строка. Метод вернёт строку с именем устройства. Тип return-значения должен совпадать с типом поля name (тоже string).' },
+      { token: 'getName()', desc: 'Имя геттера. Соглашение: get + ИмяПоля. getName возвращает name, getIP возвращает ipAddress, getStatus возвращает isOnline.' },
+      { token: 'const', desc: 'Означает что метод НЕ изменяет поля объекта. Геттеры всегда const — они только читают. Компилятор проверит: если в const-методе попытаться изменить поле — ошибка.' },
+      { token: 'return name;', desc: 'Возвращает значение поля name вызывающему коду. После return метод завершается. Вызов: string n = device->getName(); — в n запишется значение name.' },
+    ]
+  },
+  base19: { line: 'string getIP() const { return ipAddress; }', title: 'Геттер getIP', text: 'Возвращает IP-адрес устройства. Полностью аналогичен getName(), только возвращает поле ipAddress.', parts: [{ token: 'ipAddress', desc: 'Обратите внимание: имя метода getIP (коротко), но возвращает поле ipAddress (полное имя). Это нормально — имя метода и имя поля не обязаны совпадать.' }] },
+  base20: { line: 'bool getStatus() const { return isOnline; }', title: 'Геттер getStatus', text: 'Возвращает статус устройства (true/false). Используется в функциях showOnlineDevices и showOfflineDevices для фильтрации.', parts: [{ token: 'bool', desc: 'Возвращаемый тип — bool. Значит вызов if (device->getStatus()) работает напрямую как логическое условие.' }] },
+  base21: {
+    line: 'virtual void showInfo() const = 0;',
+    title: 'Чисто виртуальный метод showInfo',
+    text: 'Это объявление абстрактного метода. = 0 означает «нет реализации в базовом классе». Каждый дочерний класс ОБЯЗАН реализовать этот метод. Именно это делает класс абстрактным.',
+    parts: [
+      { token: 'virtual', desc: 'Делает метод виртуальным — при вызове через указатель на базовый класс будет вызвана реализация фактического типа объекта. Это основа полиморфизма.' },
+      { token: 'void', desc: 'Метод ничего не возвращает — только выводит информацию в консоль через cout.' },
+      { token: 'const', desc: 'Метод не изменяет поля объекта. Корректно — showInfo только читает и выводит данные.' },
+      { token: '= 0', desc: 'ЧИСТО виртуальный метод (pure virtual). Нет реализации в базовом классе. Компилятор запретит создать объект NetworkDevice напрямую — только через дочерние классы.' },
+    ],
+    tip: 'Класс с хотя бы одним чисто виртуальным методом называется абстрактным. Попытка написать NetworkDevice nd("x","y") вызовет ошибку компиляции.'
+  },
+  base22: { line: 'virtual void performTask() const = 0;', title: 'Чисто виртуальный метод performTask', text: 'Аналогично showInfo(). Каждое устройство реализует свою версию: Router передаёт данные, Printer готовится к печати, AccessPoint раздаёт Wi-Fi. Это и есть полиморфизм.', parts: [{ token: 'performTask', desc: 'perform (выполнять) + task (задача). Каждый дочерний класс переопределяет этот метод по-своему, но вызывается он через указатель на базовый класс одинаково.' }] },
+  base23: { line: '};', title: 'Конец класса NetworkDevice', text: 'Закрывающая скобка тела класса. После неё ОБЯЗАТЕЛЬНА точка с запятой. Это частая ошибка новичков — забыть ; после }.',
+    parts: [{ token: '};', desc: 'Закрывающая скобка класса + точка с запятой. В C++ объявления классов, структур и перечислений завершаются ;. В отличие от функций, где } без ;.' }]
+  },
+
+  // ROUTER
+  router1: {
+    line: 'class Router : public NetworkDevice {',
+    title: 'Объявление дочернего класса',
+    text: 'Класс Router наследует NetworkDevice. Двоеточие : означает наследование. public перед именем базового класса означает публичное наследование.',
+    parts: [
+      { token: 'class Router', desc: 'Объявляем новый класс Router. Он будет иметь все поля и методы NetworkDevice, плюс свои собственные.' },
+      { token: ':', desc: 'Оператор наследования. Читается как «наследует от»: class Router : public NetworkDevice = «Router наследует от NetworkDevice».' },
+      { token: 'public', desc: 'Тип наследования. public означает что все public-члены базового класса остаются public в дочернем. Protected остаются protected. Это стандартный тип наследования в ООП.' },
+      { token: 'NetworkDevice', desc: 'Базовый (родительский) класс. Router получает от него: поля name, ipAddress, isOnline; методы turnOn(), turnOff(), getName(), getIP(), getStatus(); виртуальный деструктор.' },
+    ]
+  },
+  router2: { line: 'private:', title: 'Закрытые поля дочернего класса', text: 'Собственные поля Router объявляем private — они нужны только внутри этого класса. Дочерние классы Router не существуют, поэтому private достаточно.', parts: [{ token: 'private:', desc: 'Самый строгий уровень доступа. Поле connectedDevices доступно только внутри методов класса Router. Даже NetworkDevice (родитель) не видит private-поля дочернего класса.' }] },
+  router3: { line: 'int connectedDevices;', title: 'Уникальное поле Router', text: 'Это поле есть ТОЛЬКО у Router — остальные классы его не имеют. Хранит количество подключённых к маршрутизатору устройств.', parts: [{ token: 'int', desc: 'Integer — целое число. Количество устройств — это всегда целое число (8, 24, 100 и т.д.), поэтому int подходит. Если бы нужна была дробная часть — использовали бы double или float.' }, { token: 'connectedDevices', desc: 'connected (подключённых) + Devices (устройств). Хранит значение переданное при создании объекта: Router router("Router-1", "192.168.1.1", 8) — здесь 8 это и есть connectedDevices.' }] },
+  router4: { line: 'Router(string name, string ip, int devices)', title: 'Конструктор Router', text: 'Конструктор принимает три параметра. Первые два (name, ip) — для базового класса, третий (devices) — для собственного поля connectedDevices.', parts: [{ token: 'int devices', desc: 'Третий параметр — количество устройств. Тип int, имя devices (коротко). Внутри — передаётся в connectedDevices через список инициализации.' }] },
+  router5: {
+    line: ': NetworkDevice(name, ip), connectedDevices(devices) {}',
+    title: 'Список инициализации с вызовом родителя',
+    text: 'Ключевая строка! Сначала вызываем конструктор родительского класса, передавая ему name и ip. Потом инициализируем собственное поле.',
+    parts: [
+      { token: 'NetworkDevice(name, ip)', desc: 'Вызов конструктора БАЗОВОГО класса. Обязательно при наследовании — базовый класс должен быть инициализирован первым. name и ip передаются в конструктор NetworkDevice, который запишет их в поля.' },
+      { token: 'connectedDevices(devices)', desc: 'Инициализация собственного поля Router. devices — это параметр конструктора Router, connectedDevices — поле класса. После инициализации connectedDevices = devices.' },
+    ]
+  },
+  router6: {
+    line: 'void showInfo() const override {',
+    title: 'Переопределение виртуального метода',
+    text: 'Реализация чисто виртуального метода showInfo() из базового класса. override сообщает компилятору — это намеренное переопределение.',
+    parts: [
+      { token: 'override', desc: 'Ключевое слово C++11. Говорит компилятору: «я переопределяю виртуальный метод базового класса». Если метод с таким именем не найден в базовом — ошибка компиляции. Защита от опечаток.' },
+      { token: 'const', desc: 'Метод не изменяет поля — только выводит информацию. showInfo должен быть const, потому что в базовом классе он объявлен как const.' },
+    ]
+  },
+  router7: { line: 'cout << "  [Маршрутизатор] " << name << "  IP: " << ipAddress << ...', title: 'Вывод информации об устройстве', text: 'Цепочка << выводит все данные устройства в одну строку. Обратите внимание: name и ipAddress — это поля БАЗОВОГО класса, объявленные как protected. Router имеет к ним доступ именно из-за protected.', parts: [{ token: '"  [Маршрутизатор] "', desc: 'Метка типа устройства. У каждого класса она своя: [Маршрутизатор], [Коммутатор], [Сервер] и т.д. Так в консоли сразу видно тип каждого устройства.' }, { token: '(isOnline ? "Работает" : "Выключен")', desc: 'Тернарный оператор: условие ? значение_если_true : значение_если_false. Если isOnline == true — выводит "Работает", иначе — "Выключен". Короче чем if/else.' }] },
+  router8: { line: 'void performTask() const override {', title: 'Переопределение performTask', text: 'Реализация второго чисто виртуального метода. Каждый класс реализует его по-своему — это и есть полиморфизм.', parts: [{ token: 'performTask', desc: 'У Router — передача данных. У Printer — печать. У AccessPoint — раздача Wi-Fi. Один и тот же вызов device->performTask() даёт разный результат для разных объектов.' }] },
+  router9: { line: 'if (isOnline)', title: 'Проверка состояния устройства', text: 'if без == true — это сокращённая форма. isOnline — это bool, поэтому if (isOnline) означает if (isOnline == true). Если устройство включено — выполняем первую ветку.', parts: [{ token: 'if (isOnline)', desc: 'isOnline — поле базового класса (protected). Router имеет к нему прямой доступ. Скобки () после if обязательны. Тело if (одна строка без {}) — следующая инструкция.' }] },
+  router10: { line: 'cout << name << ": передаёт данные...";', title: 'Сообщение о работе маршрутизатора', text: 'Выводится только если isOnline == true. Сообщение характерно именно для Router — другие классы выводят другие сообщения.', parts: [{ token: 'connectedDevices', desc: 'В полной строке кода также выводится connectedDevices — количество устройств. Это поле есть только у Router, поэтому только он может его вывести.' }] },
+  router11: { line: 'else', title: 'Альтернативная ветка if', text: 'else выполняется если условие в if было false. Здесь — если isOnline == false (устройство выключено).', parts: [{ token: 'else', desc: 'Пара к if. Выполняется когда условие if ложно. else не требует своего условия — оно просто «иначе». В C++ фигурные скобки после else необязательны для одной строки.' }] },
+  router12: { line: 'cout << name << ": выключен...";', title: 'Сообщение о выключенном устройстве', text: 'Выводится только если устройство выключено. Каждый класс имеет свой текст — согласованный с родом слова: выключен (Router), выключена (Workstation, AccessPoint).', parts: [{ token: '": выключен"', desc: 'Текст зависит от грамматического рода устройства в русском языке. Маршрутизатор — он — выключен. Рабочая станция — она — выключена. Это учтено в каждом классе.' }] },
+  router13: { line: '};', title: 'Конец класса Router', text: 'Закрывающая скобка класса Router + обязательная точка с запятой. Следом идут объявления других классов по той же схеме.', parts: [{ token: '};', desc: 'После этой строки класс Router полностью определён. Компилятор знает: Router — это NetworkDevice с дополнительным полем connectedDevices и своими реализациями showInfo() и performTask().' }] },
+
+  // MAIN
+  main1: { line: 'int main() {', title: 'Точка входа в программу', text: 'main() — специальная функция с которой начинается выполнение любой C++ программы. int означает что функция вернёт целое число (код завершения). 0 = успех.', parts: [{ token: 'int', desc: 'Возвращаемый тип. main() должен возвращать int. По соглашению: return 0 = программа завершилась успешно, ненулевое значение = ошибка.' }, { token: 'main', desc: 'Зарезервированное имя. В программе может быть только одна функция с именем main. Именно с неё ОС начинает выполнение программы.' }] },
+  main2: { line: 'SetConsoleOutputCP(CP_UTF8);', title: 'Кодировка вывода консоли', text: 'Переключает кодировку ВЫВОДА консоли на UTF-8. Без этого русские буквы из cout отображаются как иероглифы — потому что по умолчанию консоль использует другую кодовую страницу.', parts: [{ token: 'SetConsoleOutputCP', desc: 'Функция из windows.h. Set (установить) + Console (консоль) + Output (вывод) + CP (Code Page, кодовая страница). Устанавливает кодировку для вывода текста.' }, { token: 'CP_UTF8', desc: 'Константа = 65001. UTF-8 — универсальная кодировка поддерживающая все языки мира. Файл .cpp сохранён в UTF-8, поэтому консоль тоже должна работать в UTF-8.' }] },
+  main3: { line: 'SetConsoleCP(CP_UTF8);', title: 'Кодировка ввода консоли', text: 'Переключает кодировку ВВОДА (cin). Нужна если пользователь вводит русские символы. В нашей программе ввод только числовой, но хорошая практика — устанавливать обе.', parts: [{ token: 'SetConsoleCP', desc: 'Аналог SetConsoleOutputCP но для потока ВВОДА. Без суффикса Output — влияет на cin и getline(). Всегда используйте обе функции вместе.' }] },
+  main4: { line: 'setlocale(LC_ALL, "Russian");', title: 'Установка локали', text: 'Настраивает локальные параметры программы — язык, форматы чисел и дат. LC_ALL означает все категории. "Russian" — русская локаль.', parts: [{ token: 'setlocale', desc: 'Функция из <clocale>. Устанавливает локаль — набор региональных настроек. Влияет на сортировку строк, форматирование чисел, работу с символами.' }, { token: 'LC_ALL', desc: 'Константа — «все категории». Применяет локаль ко всем аспектам: LC_CTYPE (тип символов), LC_NUMERIC (числа), LC_TIME (время) и др.' }, { token: '"Russian"', desc: 'Имя локали. На Windows — строка типа "Russian". На Linux — "ru_RU.UTF-8". Применительно к нашей задаче — важна совместная работа с SetConsoleCP.' }] },
+  main5: {
+    line: 'Router router("Router-1", "192.168.1.1", 8);',
+    title: 'Создание объекта класса Router',
+    text: 'Создаём объект router типа Router. Вызывается конструктор Router, который через список инициализации вызывает конструктор NetworkDevice и задаёт все поля.',
+    parts: [
+      { token: 'Router', desc: 'Тип переменной — класс Router. Компилятор выделит в памяти место для всех полей: name, ipAddress, isOnline (из NetworkDevice) + connectedDevices (из Router).' },
+      { token: 'router', desc: 'Имя переменной (объекта). По соглашению объекты именуются строчными буквами. router — конкретный маршрутизатор, Router — класс (шаблон).' },
+      { token: '"Router-1"', desc: 'Аргумент 1 — имя устройства. Передаётся в параметр name конструктора, затем записывается в поле name.' },
+      { token: '"192.168.1.1"', desc: 'Аргумент 2 — IP-адрес. Передаётся в параметр ip, записывается в поле ipAddress.' },
+      { token: '8', desc: 'Аргумент 3 — количество подключённых устройств. Передаётся в параметр devices, записывается в поле connectedDevices.' },
+    ]
+  },
+  main6: { line: 'Switch sw1("Switch-1", "192.168.1.2", 24);', title: 'Создание объекта Switch', text: 'Аналогично Router. sw1 — имя переменной (sw = switch, 1 = первый). 24 — количество портов коммутатора. Тип объекта Switch, третий параметр — portCount.', parts: [{ token: 'sw1', desc: 'Нельзя назвать переменную switch — это зарезервированное слово C++ (оператор switch). Поэтому sw1. Такие конфликты с зарезервированными словами — частая ловушка.' }] },
+  main7: { line: 'Server srv1("Server-1", "192.168.1.10", "Хранение файлов");', title: 'Создание объекта Server', text: 'Третий параметр у Server — строка с назначением сервера, а не число. Это string purpose. Два объекта Server создаётся — srv1 и srv2 с разными назначениями.', parts: [{ token: '"Хранение файлов"', desc: 'Назначение сервера. Второй сервер создаётся с "Веб-сайт". Одно поле purpose позволяет создавать серверы разного назначения без создания отдельных подклассов.' }] },
+  main8: {
+    line: 'vector<NetworkDevice*> network = { &router, &sw1, ... };',
+    title: 'Вектор указателей — основа полиморфизма',
+    text: 'Собираем все устройства в один вектор. Тип элементов — NetworkDevice* (указатель на базовый класс). Это ключевая строка для полиморфизма: разные объекты — один тип указателя.',
+    parts: [
+      { token: 'vector<NetworkDevice*>', desc: 'Вектор указателей на базовый класс. <NetworkDevice*> — шаблонный параметр, тип элементов вектора. * означает «указатель». В вектор можно положить указатели на Router, Switch, Server — все они являются NetworkDevice.' },
+      { token: 'network', desc: 'Имя вектора. Хранит все устройства сети. Через этот вектор функции меню работают со всеми устройствами сразу.' },
+      { token: '&router', desc: '& — оператор взятия адреса. &router = «адрес объекта router в памяти». Вектор хранит адреса (указатели), а не копии объектов. Это важно: при вызове метода через указатель — полиморфизм работает.' },
+      { token: '{ &router, &sw1, ... }', desc: 'Инициализатор вектора в фигурных скобках. C++11 позволяет инициализировать контейнеры таким образом. Перечисляем адреса всех 8 устройств через запятую.' },
+    ],
+    tip: 'Полиморфизм: когда вызывается network[0]->showInfo() — C++ смотрит на фактический тип объекта (Router) и вызывает Router::showInfo(), хотя тип вектора NetworkDevice*.'
+  },
+  main9: { line: 'int choice = -1;', title: 'Переменная для хранения выбора пользователя', text: 'Объявляем переменную choice и сразу инициализируем значением -1. Начальное значение -1 (не 0) важно — иначе цикл while завершится сразу (условие choice != 0 сразу стало бы ложным).', parts: [{ token: 'int choice', desc: 'Переменная для хранения числа введённого пользователем. int — потому что меню содержит числа 0-9.' }, { token: '= -1', desc: 'Инициализация значением -1. Гарантирует что цикл while начнёт работу (choice != 0 → true). Хорошая практика: всегда инициализировать переменные при объявлении.' }] },
+  main10: {
+    line: 'while (choice != 0) {',
+    title: 'Цикл while — основной цикл программы',
+    text: 'Цикл выполняется пока choice не равно 0. Каждая итерация: показать меню → получить ввод → выполнить действие. При вводе 0 цикл завершится.',
+    parts: [
+      { token: 'while', desc: 'Цикл с предусловием. Проверяет условие ПЕРЕД каждой итерацией. Если условие false с самого начала — тело не выполнится ни разу (но у нас choice = -1, поэтому выполнится).' },
+      { token: '(choice != 0)', desc: 'Условие продолжения цикла. != означает «не равно». Пока choice не равно 0 — цикл продолжается. Когда пользователь введёт 0 — условие станет false, цикл завершится.' },
+      { token: '{', desc: 'Начало тела цикла. Всё что между { и парной } будет повторяться на каждой итерации.' },
+    ]
+  },
+  main11: { line: 'showMenu();', title: 'Вызов функции показа меню', text: 'Вызывает функцию showMenu() которая выводит в консоль список пунктов меню с номерами. Вызывается в начале каждой итерации цикла — чтобы меню показывалось снова после каждого действия.', parts: [{ token: 'showMenu()', desc: 'Функция определена ниже в файле. C++ требует что функция была объявлена или определена ДО её вызова — но в нашем случае main() находится ПОСЛЕ всех функций, поэтому всё в порядке.' }] },
+  main12: { line: 'cin >> choice;', title: 'Ввод числа с клавиатуры', text: 'cin читает число введённое пользователем и записывает его в переменную choice. Программа ждёт ввода — пока пользователь не нажмёт Enter.', parts: [{ token: 'cin', desc: 'Console INput — стандартный поток ввода (клавиатура). Объявлен в <iostream>. Читает данные и записывает в переменную.' }, { token: '>>', desc: 'Оператор извлечения из потока (противоположен << для cout). Читает данные из потока cin и записывает в переменную справа. cin >> choice = «прочитать число из консоли в choice».' }, { token: 'choice', desc: 'Переменная куда записывается введённое значение. После этой строки choice содержит то что ввёл пользователь (1, 2, ... 9 или 0).' }] },
+  main13: { line: 'switch (choice) {', title: 'Оператор switch — выбор действия', text: 'switch проверяет значение choice и переходит к соответствующему case. Это удобнее цепочки if-else if когда нужно обработать много конкретных значений.', parts: [{ token: 'switch', desc: 'Оператор множественного выбора. Вычисляет выражение в скобках (choice) и ищет совпадающий case. Если найден — выполняет код с этой метки до break.' }, { token: '(choice)', desc: 'Выражение для переключения. Тип должен быть целочисленным (int, char). switch не работает с float, string и другими типами.' }] },
+  main14: { line: 'case 1: showAllDevices(network); break;', title: 'Ветка case 1', text: 'Если choice == 1 — вызываем showAllDevices(network). break — выходим из switch. Без break выполнение «провалится» в следующий case.', parts: [{ token: 'case 1:', desc: 'Метка для значения 1. Если choice == 1 — выполнение начинается здесь. Двоеточие : после числа обязательно.' }, { token: 'showAllDevices(network)', desc: 'Вызов функции с аргументом network. Передаём весь вектор устройств. Функция пройдёт по всем элементам и вызовет showInfo() для каждого.' }, { token: 'break', desc: 'Выход из switch. Без break выполнение продолжилось бы в case 2, case 3 и т.д. — это называется «проваливание» (fall-through). Почти всегда break нужен.' }] },
+  main15: { line: 'default: cout << "Неверный выбор";', title: 'Ветка default', text: 'default выполняется если ни один case не совпал с choice. Обрабатывает неверный ввод пользователя. break после default необязателен (он последний), но хорошая практика.', parts: [{ token: 'default:', desc: 'Необязательная метка — «по умолчанию». Выполняется когда значение не совпало ни с одним case. Аналог else в if-else. Хорошая практика — всегда включать default.' }] },
+  main16: { line: 'return 0;', title: 'Завершение программы', text: 'Возвращает 0 из main() — сигнализирует операционной системе что программа завершилась успешно. Это последняя строка программы.', parts: [{ token: 'return', desc: 'Оператор возврата. Завершает выполнение функции и возвращает значение вызывающему коду. В main() — возвращает код завершения операционной системе.' }, { token: '0', desc: 'Код завершения 0 = успех. Ненулевые коды (1, 2, -1 и т.д.) обозначают различные ошибки. Это соглашение Unix/POSIX, принятое и в Windows.' }] },
+};
+
+let selected = {};
+let learned = new Set();
+let totalLines = 0;
+
+function explain(id, lineElem) {
+  const data = explanations[id];
+  const explElem = document.getElementById('expl-' + id);
+  if (!explElem) return;
+
+  // Deselect previous in this section
+  const section = lineElem.closest('.section');
+  section.querySelectorAll('.code-line.selected').forEach(el => {
+    if (el !== lineElem) el.classList.remove('selected');
+  });
+
+  // Toggle
+  if (lineElem.classList.contains('selected')) {
+    lineElem.classList.remove('selected');
+    explElem.classList.remove('visible');
+    return;
+  }
+
+  lineElem.classList.add('selected');
+  learned.add(id);
+  updateProgress();
+
+  if (!data) {
+    explElem.innerHTML = '<div class="expl-text">Объяснение готовится...</div>';
+    explElem.classList.add('visible');
+    return;
+  }
+
+  let html = `<div class="expl-line">${escHtml(data.line)}</div>`;
+  html += `<div class="expl-title">📌 ${data.title}</div>`;
+  html += `<div class="expl-text">${data.text}</div>`;
+
+  if (data.parts && data.parts.length > 0) {
+    html += '<div class="expl-parts">';
+    data.parts.forEach(p => {
+      html += `<div class="expl-part">
+        <div class="part-token">${escHtml(p.token)}</div>
+        <div class="part-desc">${p.desc}</div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  if (data.tip) {
+    html += `<div class="tip-box">💡 <strong>Важно:</strong> ${data.tip}</div>`;
+  }
+
+  explElem.innerHTML = html;
+  explElem.classList.add('visible');
+
+  // Scroll explanation into view smoothly
+  setTimeout(() => {
+    explElem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 50);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function updateProgress() {
+  totalLines = Object.keys(explanations).length;
+  const pct = Math.round((learned.size / totalLines) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${learned.size} / ${totalLines} строк изучено`;
+}
+
+function filterSections() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.code-line').forEach(line => {
+    const text = line.textContent.toLowerCase();
+    line.style.display = (!q || text.includes(q)) ? '' : 'none';
+  });
+}
+
+// Nav highlight on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      document.querySelectorAll('nav a').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.section[id]').forEach(s => observer.observe(s));
+
+updateProgress();
+</script>
+</body>
+</html>
